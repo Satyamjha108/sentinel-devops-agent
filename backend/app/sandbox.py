@@ -21,12 +21,13 @@ class SandboxResult:
 
 def _get_docker_client():
     import docker
+    from docker.errors import DockerException
 
     try:
         client = docker.from_env()
         client.ping()
         return client
-    except Exception:
+    except (DockerException, OSError):
         colima_sock = Path.home() / ".colima" / "default" / "docker.sock"
         if colima_sock.exists() and not os.getenv("DOCKER_HOST"):
             client = docker.DockerClient(base_url=f"unix://{colima_sock}")
@@ -97,7 +98,11 @@ def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> Sandb
             )
         finally:
             if container is not None:
+                from docker.errors import DockerException
+
                 try:
                     container.remove(force=True)
-                except Exception:
-                    pass
+                except (DockerException, OSError) as exc:
+                    import logging
+
+                    logging.getLogger(__name__).debug("Container cleanup ignored: %s", exc)
