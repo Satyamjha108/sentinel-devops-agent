@@ -38,12 +38,16 @@ def _get_docker_client():
 def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> SandboxResult:
     """Run pytest inside an isolated Docker container, falling back to an isolated temp subprocess."""
     t0 = time.perf_counter()
-    with tempfile.TemporaryDirectory(prefix="sentinel_sandbox_") as tmpdir:
+    # Colima/Docker on macOS only shares $HOME by default (not /private/var/folders).
+    sandbox_root = Path.home() / ".cache" / "sentinel_sandbox"
+    sandbox_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="run_", dir=sandbox_root) as tmpdir:
         work_dir = Path(tmpdir) / "repo"
         shutil.copytree(repo_path, work_dir, dirs_exist_ok=True)
 
+        container = None
         try:
-            from docker.errors import ContainerError, DockerException, ImageNotFound
+            from docker.errors import DockerException, ImageNotFound
 
             client = _get_docker_client()
             image = os.getenv("SENTINEL_SANDBOX_IMAGE", "sentinel-sandbox:py311")
@@ -52,7 +56,7 @@ def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> Sandb
             except ImageNotFound:
                 raise DockerException(f"Sandbox image {image} not pre-built locally")
 
-            container_logs = client.containers.run(
+            container = client.containers.create(
                 image=image,
                 command=["python", "-m", "pytest", "-q"],
                 volumes={str(work_dir): {"bind": "/workspace", "mode": "rw"}},
@@ -60,23 +64,16 @@ def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> Sandb
                 network_disabled=True,
                 mem_limit="512m",
                 nano_cpus=1_000_000_000,
-                remove=True,
             )
+            container.start()
+            result = container.wait(timeout=timeout_seconds)
+            exit_code = int(result.get("StatusCode", 1))
+            logs = container.logs(stdout=True, stderr=True).decode("utf-8", errors="replace").strip()
             elapsed = round((time.perf_counter() - t0) * 1000, 2)
             return SandboxResult(
-                passed=True,
-                exit_code=0,
-                logs=container_logs.decode("utf-8", errors="replace"),
-                duration_ms=elapsed,
-                backend="docker",
-            )
-        except ContainerError as err:
-            elapsed = round((time.perf_counter() - t0) * 1000, 2)
-            logs = (err.stderr or b"").decode("utf-8", errors="replace")
-            return SandboxResult(
-                passed=False,
-                exit_code=err.exit_status,
-                logs=logs.strip(),
+                passed=exit_code == 0,
+                exit_code=exit_code,
+                logs=logs,
                 duration_ms=elapsed,
                 backend="docker",
             )
@@ -98,3 +95,9 @@ def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> Sandb
                 duration_ms=elapsed,
                 backend="isolated-subprocess-fallback",
             )
+        finally:
+            if container is not None:
+                try:
+                    container.remove(force=True)
+                except Exception:
+                    pass
