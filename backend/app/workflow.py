@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import difflib
 import logging
+import os
 import shutil
 import tempfile
 import time
@@ -68,7 +69,28 @@ def _node_planner(state: AgentState) -> AgentState:
         return {**state, "target_file": target_file, "plan": plan, "steps": steps}
 
 
+def _resolve_ollama_model(base_url: str, configured: str) -> str:
+    try:
+        resp = httpx.get(f"{base_url}/api/tags", timeout=1.5)
+        if resp.status_code == 200:
+            models = [
+                m.get("name", "")
+                for m in resp.json().get("models", [])
+                if m.get("name") and "embed" not in m.get("name", "").lower()
+            ]
+            if configured in models or not models:
+                return configured
+            coder = [m for m in models if "coder" in m.lower()]
+            return coder[0] if coder else models[0]
+    except httpx.HTTPError:
+        pass
+    return configured
+
+
 def _ollama_patch(code: str, plan: str, logs: str) -> str | None:
+    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    configured = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b-instruct-q4_K_M")
+    model = _resolve_ollama_model(base_url, configured)
     prompt = (
         "Fix the Python bug in the following file based on the failing test logs. "
         "Return ONLY the complete corrected Python file.\n\n"
@@ -76,8 +98,8 @@ def _ollama_patch(code: str, plan: str, logs: str) -> str | None:
     )
     try:
         resp = httpx.post(
-            "http://localhost:11434/api/generate",
-            json={"model": "qwen2.5-coder:7b-instruct-q4_K_M", "prompt": prompt, "stream": False},
+            f"{base_url}/api/generate",
+            json={"model": model, "prompt": prompt, "stream": False},
             timeout=3.0,
         )
         if resp.status_code == 200:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,22 @@ class SandboxResult:
     backend: str
 
 
+def _get_docker_client():
+    import docker
+
+    try:
+        client = docker.from_env()
+        client.ping()
+        return client
+    except Exception:
+        colima_sock = Path.home() / ".colima" / "default" / "docker.sock"
+        if colima_sock.exists() and not os.getenv("DOCKER_HOST"):
+            client = docker.DockerClient(base_url=f"unix://{colima_sock}")
+            client.ping()
+            return client
+        raise
+
+
 def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> SandboxResult:
     """Run pytest inside an isolated Docker container, falling back to an isolated temp subprocess."""
     t0 = time.perf_counter()
@@ -26,14 +43,18 @@ def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> Sandb
         shutil.copytree(repo_path, work_dir, dirs_exist_ok=True)
 
         try:
-            import docker
-            from docker.errors import DockerException
+            from docker.errors import ContainerError, DockerException, ImageNotFound
 
-            client = docker.from_env()
-            client.ping()
+            client = _get_docker_client()
+            image = os.getenv("SENTINEL_SANDBOX_IMAGE", "sentinel-sandbox:py311")
+            try:
+                client.images.get(image)
+            except ImageNotFound:
+                raise DockerException(f"Sandbox image {image} not pre-built locally")
+
             container_logs = client.containers.run(
-                image="python:3.11-slim",
-                command=["sh", "-c", "pip install -q pytest && pytest -q"],
+                image=image,
+                command=["python", "-m", "pytest", "-q"],
                 volumes={str(work_dir): {"bind": "/workspace", "mode": "rw"}},
                 working_dir="/workspace",
                 network_disabled=True,
@@ -46,6 +67,16 @@ def run_tests_in_sandbox(repo_path: Path, *, timeout_seconds: int = 20) -> Sandb
                 passed=True,
                 exit_code=0,
                 logs=container_logs.decode("utf-8", errors="replace"),
+                duration_ms=elapsed,
+                backend="docker",
+            )
+        except ContainerError as err:
+            elapsed = round((time.perf_counter() - t0) * 1000, 2)
+            logs = (err.stderr or b"").decode("utf-8", errors="replace")
+            return SandboxResult(
+                passed=False,
+                exit_code=err.exit_status,
+                logs=logs.strip(),
                 duration_ms=elapsed,
                 backend="docker",
             )
