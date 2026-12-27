@@ -11,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.guardrails import PromptInjectionError
+from app.production_middleware import install_production_middleware
 from app.semantic_cache import semantic_cache
 from app.workflow import run_autonomous_review
 
@@ -23,6 +24,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+install_production_middleware(app, service_name="sentinel-devops-agent")
 
 
 class ReviewRequest(BaseModel):
