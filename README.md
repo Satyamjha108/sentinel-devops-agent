@@ -1,6 +1,6 @@
 # Sentinel DevOps Agent — Local-First Autonomous PR Reviewer & Sandbox
 
-[![🚀 Launch Live Web App](https://img.shields.io/badge/🚀_Launch_Live_Web_App-GitHub_Pages-8B5CF6?style=for-the-badge)](https://satyamjha108.github.io/sentinel-devops-agent/)
+[![🚀 Launch Live Web App](https://img.shields.io/badge/🚀_Launch_Live_Web_App-GitHub_Pages-8B5CF6?style=for-the-badge)](https://satyamkumar.me/sentinel-devops-agent/)
 [![📱 Download Android APK](https://img.shields.io/badge/📱_Download_Android_APK-GitHub_Actions-10B981?style=for-the-badge)](https://github.com/Satyamjha108/sentinel-devops-agent/actions/workflows/deploy-pages-and-apk.yml)
 
 > **📱 Download Android APK:** Built automatically on every push via Capacitor Android (`frontend/android/`) in [GitHub Actions Artifacts](https://github.com/Satyamjha108/sentinel-devops-agent/actions/workflows/deploy-pages-and-apk.yml) (`sentinel-devops-agent-android-debug-apk`).
