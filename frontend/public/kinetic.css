@@ -1277,6 +1277,202 @@ dialog.k-drawer[open].is-visible::backdrop {
   }
 }
 
+/* ==========================================================================
+   UNIVERSAL MOBILE CONTAINMENT & FLUID TYPOGRAPHY FIX (ALL 10 WEBSITES)
+   Guarantees zero horizontal overflow and readable proportions on 360px-680px.
+   ========================================================================== */
+@media (max-width: 680px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip !important;
+  }
+
+  main,
+  section,
+  header,
+  footer,
+  .container,
+  .hero-stage,
+  .hero-inner,
+  .band,
+  .band-stack,
+  .band-reel,
+  .manifesto-band,
+  .closing-cta {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Prevent grid/flex children from expanding past viewport width */
+  .container > *,
+  .hero-inner > *,
+  .hero-grid > *,
+  .section-header > *,
+  .timeline-layout > *,
+  .telemetry-split > *,
+  .work-showcase > *,
+  .work-chapters > *,
+  .plates-list > *,
+  .footer-grid > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Wrap long words/URLs/titles cleanly instead of pushing off screen */
+  main h1,
+  main h2,
+  main h3,
+  main h4,
+  main p,
+  main li,
+  main dt,
+  main dd,
+  main figcaption,
+  main summary,
+  .plate-meta,
+  .plate-facts dd,
+  .archive-desc,
+  .archive-stack,
+  .hero-kicker,
+  .hero-positioning {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Scale display headings proportionally for 360px-430px phones */
+  main h1,
+  .hero-title {
+    font-size: clamp(2.2rem, 11vw, 3.6rem) !important;
+    line-height: 0.98 !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  main h2,
+  .section-title,
+  .closing-cta h2 {
+    font-size: clamp(1.7rem, 7.6vw, 2.5rem) !important;
+    line-height: 1.08 !important;
+    max-width: 100% !important;
+  }
+
+  .manifesto-text {
+    font-size: clamp(1.42rem, 6.2vw, 2.1rem) !important;
+    line-height: 1.24 !important;
+    max-width: 100% !important;
+  }
+
+  .k-footer-mark,
+  .footer-mega-wordmark {
+    font-size: clamp(1.85rem, 10vw, 2.8rem) !important;
+    line-height: 0.96 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .k-marquee-word,
+  .marquee-word {
+    font-size: clamp(1.3rem, 5.6vw, 2rem) !important;
+  }
+
+  .k-oppose-group {
+    font-size: clamp(1.15rem, 4.6vw, 1.65rem) !important;
+  }
+
+  .section-watermark,
+  .k-watermark {
+    font-size: clamp(3rem, 14vw, 5rem) !important;
+    right: 0 !important;
+    overflow: hidden;
+  }
+
+  /* Header never pushes horizontally past screen */
+  .site-header .container,
+  .header-inner {
+    gap: 0.45rem !important;
+    padding-inline: 0.85rem !important;
+    min-width: 0;
+  }
+
+  .site-header .wordmark,
+  .site-header .brand-name {
+    max-width: 46vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    gap: 0.35rem !important;
+    flex-shrink: 0;
+  }
+
+  .site-header .btn,
+  .site-header .btn-sm,
+  .site-header .btn-primary,
+  .site-header .theme-btn,
+  .site-header .theme-toggle-btn {
+    padding: 0.4rem 0.55rem !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.05em !important;
+    white-space: nowrap !important;
+  }
+
+  /* Role cycling bar & copy rows fit cleanly */
+  .role-viewport {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 1.6em;
+  }
+
+  .role-item {
+    white-space: normal !important;
+  }
+
+  /* Scroll wide diagrams, tables, and CLI commands inside their own boxes */
+  .cmd-text,
+  .cli-cmd,
+  .install-cmd,
+  .code-line {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  pre,
+  .code-block,
+  .table-wrap,
+  .spec-table-wrap,
+  .diagram-wrap,
+  .topo-wrap,
+  .heatmap-box {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  .hero-cta-row,
+  .plate-actions {
+    width: 100%;
+  }
+}
+
 /* Zero-JS / Mobile Architectural Horizon Grid Fallback (replaces 689 KB WebGL Three.js on phones!) */
 .hero-stage.is-lite-hero::before {
   content: "";
