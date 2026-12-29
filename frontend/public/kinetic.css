@@ -227,12 +227,12 @@ body {
   }
 }
 
-/* Unified 0px architectural cursor reticle (desktop fine-pointer only) */
+/* Unified 0px architectural cursor reticle (strictly BELOW header z-index: 100!) */
 .k-reticle {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 99990;
+  z-index: 95;
   pointer-events: none;
   width: 10px;
   height: 10px;
@@ -699,37 +699,176 @@ dialog.k-drawer[open].is-visible::backdrop {
   transform-origin: left center;
 }
 
-/* Opposing dual-row scroll-scrubbed kinetic display band */
+/* Seamless Continuous Dual-Track Opposing Marquee Band (Balanced Scale, Soft Edge Fade!) */
 .k-oppose-band {
   position: relative;
   width: 100%;
-  overflow-x: clip;
+  overflow: clip;
   border-top: 1px solid var(--rule, #2f2d25);
   border-bottom: 1px solid var(--rule-strong, #4a463b);
   background-color: var(--bg-plane, #181713);
-  padding-block: clamp(2rem, 5vw, 3.8rem);
+  padding-block: clamp(1.35rem, 2.8vw, 2.2rem);
   display: flex;
   flex-direction: column;
-  gap: clamp(0.35rem, 1vw, 0.75rem);
+  gap: clamp(0.45rem, 0.9vw, 0.75rem);
   user-select: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
 }
 
-.k-oppose-row {
-  display: block;
+.k-oppose-track {
+  display: flex;
+  width: max-content;
+  animation: k-oppose-left 34s linear infinite;
+}
+
+.k-oppose-track.is-reverse {
+  animation: k-oppose-right 40s linear infinite;
+}
+
+.k-oppose-band:hover .k-oppose-track {
+  animation-play-state: paused;
+}
+
+.k-oppose-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.4vw, 2.2rem);
+  padding-right: clamp(1.25rem, 2.4vw, 2.2rem);
+  flex-shrink: 0;
   font-family: var(--font-display, "Newsreader", Georgia, serif);
   font-weight: 400;
-  font-size: clamp(2.6rem, 7.6vw, 6.8rem);
-  line-height: 0.94;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.45rem, 2.75vw, 2.55rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   white-space: nowrap;
   color: var(--ink, #eae6dc);
-  will-change: transform;
 }
 
-.k-oppose-row.is-stroke {
+.k-oppose-group.is-stroke {
   font-style: italic;
   color: transparent;
-  -webkit-text-stroke: 1.3px var(--accent, #c86d3b);
+  -webkit-text-stroke: 1px var(--accent, #c86d3b);
+}
+
+.k-oppose-sep {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.72em;
+  color: var(--accent, #c86d3b);
+  opacity: 0.72;
+  font-style: normal;
+  -webkit-text-stroke: 0;
+}
+
+@keyframes k-oppose-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes k-oppose-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Top-Nav Floating Quick-Preview Popup Window (SS4 style, zero overlap with nav text!) */
+.k-nav-preview {
+  position: fixed;
+  top: calc(var(--nav-h, 68px) + 10px);
+  left: 0;
+  z-index: 120;
+  width: 292px;
+  border: 1px solid var(--accent, #c86d3b);
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-nav-preview {
+    display: block;
+  }
+}
+
+.k-nav-preview.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.k-nav-preview-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-bottom: 1px solid var(--rule-strong, #4a463b);
+}
+
+.k-nav-preview-body {
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.k-nav-preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+}
+
+.k-nav-preview-title {
+  margin: 0;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: 1.18rem;
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--ink, #eae6dc);
+}
+
+.k-nav-preview-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--ink-muted, #aba597);
+}
+
+.k-nav-preview-foot {
+  padding: 0.45rem 0.85rem;
+  border-top: 1px solid var(--rule, #2f2d25);
+  background-color: var(--bg-plane, #181713);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint, #948e80);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-oppose-track,
+  .k-oppose-track.is-reverse {
+    animation: none;
+  }
+
+  .k-nav-preview {
+    display: none !important;
+  }
 }
 
 /* Fixed 0px bottom-right live scroll chapter HUD (desktop/tablet) */

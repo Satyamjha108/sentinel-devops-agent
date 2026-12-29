@@ -715,14 +715,16 @@
 
     document.addEventListener("pointerover", (ev) => {
       if (!(ev.target instanceof Element)) return;
-      if (ev.target.closest("header nav a[href^='#'], header .primary-nav a[href^='#']")) {
-        setLbl("PEEK");
-      } else if (ev.target.closest("a[href*='github.com']")) {
+      if (ev.target.closest("header, nav, dialog, .k-drawer, .k-nav-preview")) {
+        reticle.classList.add("is-hidden");
+        setLbl("");
+        return;
+      }
+      reticle.classList.remove("is-hidden");
+      if (ev.target.closest("a[href*='github.com']")) {
         setLbl("CODE");
       } else if (ev.target.closest("a[href*='releases'], a[download]")) {
         setLbl("GET");
-      } else if (ev.target.closest("a, button")) {
-        setLbl("");
       } else {
         setLbl("");
       }
@@ -850,69 +852,108 @@
     );
   }
 
+  function initNavHoverPreview() {
+    if (!finePointer || reducedMotion) return;
+    const items = getNavAnchors();
+    if (items.length === 0) return;
+
+    const card = el("div", "k-nav-preview");
+    card.setAttribute("aria-hidden", "true");
+    const img = el("img", "k-nav-preview-img");
+    img.alt = "";
+    const body = el("div", "k-nav-preview-body");
+    const top = el("div", "k-nav-preview-top");
+    const eyebrow = el("span", "", "");
+    const count = el("span", "", "");
+    top.appendChild(eyebrow);
+    top.appendChild(count);
+    const title = el("p", "k-nav-preview-title", "");
+    const desc = el("p", "k-nav-preview-desc", "");
+    body.appendChild(top);
+    body.appendChild(title);
+    body.appendChild(desc);
+    const foot = el("div", "k-nav-preview-foot", "Click to open side drawer");
+
+    card.appendChild(img);
+    card.appendChild(body);
+    card.appendChild(foot);
+    document.body.appendChild(card);
+
+    let openTimer = 0;
+    let closeTimer = 0;
+
+    const hide = () => {
+      window.clearTimeout(openTimer);
+      closeTimer = window.setTimeout(() => card.classList.remove("is-visible"), 140);
+    };
+
+    items.forEach((item) => {
+      item.anchor.addEventListener("pointerenter", () => {
+        window.clearTimeout(closeTimer);
+        window.clearTimeout(openTimer);
+        openTimer = window.setTimeout(() => {
+          const snap = extractSectionSnapshot(item);
+          eyebrow.textContent = snap.eyebrow.slice(0, 26);
+          count.textContent = snap.entries.length > 0 ? `${snap.entries.length} items` : "Section";
+          title.textContent = snap.title;
+          desc.textContent = snap.summary ? `${snap.summary.slice(0, 108)}...` : "Quick overview and instant jump.";
+
+          const thumb = snap.entries.find((e) => e.img)?.img || snap.heroImg || "";
+          if (thumb) {
+            img.hidden = false;
+            if (img.getAttribute("src") !== thumb) img.src = thumb;
+          } else {
+            img.hidden = true;
+          }
+
+          const rect = item.anchor.getBoundingClientRect();
+          const left = Math.min(window.innerWidth - 308, Math.max(16, rect.left + rect.width * 0.5 - 146));
+          card.style.left = `${left.toFixed(0)}px`;
+          card.classList.add("is-visible");
+        }, 90);
+      });
+
+      item.anchor.addEventListener("pointerleave", hide);
+      item.anchor.addEventListener("click", () => {
+        window.clearTimeout(openTimer);
+        card.classList.remove("is-visible");
+      });
+    });
+
+    window.addEventListener("scroll", () => card.classList.remove("is-visible"), { passive: true });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") card.classList.remove("is-visible");
+    });
+  }
+
   function initOpposingScrubBand() {
-    const existing = document.querySelector(".k-oppose-band");
-    let band = existing;
+    // Auto-mount sleek continuous dual-track opposing marquee on sibling sites with data-kinetic-words
+    if (document.querySelector(".k-oppose-band") || !document.body.dataset.kineticWords) return;
+    const footer = document.querySelector("footer");
+    if (!footer || !footer.parentElement) return;
+    const words = document.body.dataset.kineticWords.split("|").map((s) => s.trim()).filter(Boolean);
+    if (words.length < 3) return;
 
-    if (!band && document.body.dataset.kineticWords) {
-      const footer = document.querySelector("footer");
-      if (!footer || !footer.parentElement) return;
-      const words = document.body.dataset.kineticWords.split("|").map((s) => s.trim()).filter(Boolean);
-      if (words.length < 3) return;
-      const line1 = `${words[0]}  /  ${words[1]}  /  ${words[2]}  /  ${words[0]}`;
-      const line2 = `${words[words.length - 1]}  /  ${words[Math.min(3, words.length - 1)]}  /  ${words[0]}  /  ${words[words.length - 1]}`;
+    const band = el("div", "k-oppose-band");
+    band.setAttribute("aria-hidden", "true");
 
-      band = el("div", "k-oppose-band");
-      band.setAttribute("aria-hidden", "true");
-      band.appendChild(el("span", "k-oppose-row", line1));
-      band.appendChild(el("span", "k-oppose-row is-stroke", line2));
-      footer.parentElement.insertBefore(band, footer);
-    }
+    const buildTrack = (list, reverse) => {
+      const track = el("div", reverse ? "k-oppose-track is-reverse" : "k-oppose-track");
+      for (let g = 0; g < 2; g += 1) {
+        const grp = el("div", reverse ? "k-oppose-group is-stroke" : "k-oppose-group");
+        if (g === 1) grp.setAttribute("aria-hidden", "true");
+        list.forEach((w) => {
+          grp.appendChild(el("span", "", w));
+          grp.appendChild(el("span", "k-oppose-sep", "/"));
+        });
+        track.appendChild(grp);
+      }
+      return track;
+    };
 
-    if (!band || reducedMotion) return;
-    const rows = Array.from(band.querySelectorAll(".k-oppose-row"));
-    if (rows.length < 2) return;
-
-    if (window.gsap && window.ScrollTrigger) {
-      window.gsap.registerPlugin(window.ScrollTrigger);
-      window.gsap.fromTo(
-        rows[0],
-        { xPercent: 8 },
-        {
-          xPercent: -24,
-          ease: "none",
-          scrollTrigger: {
-            trigger: band,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.55,
-          },
-        }
-      );
-      window.gsap.fromTo(
-        rows[1],
-        { xPercent: -24 },
-        {
-          xPercent: 8,
-          ease: "none",
-          scrollTrigger: {
-            trigger: band,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.55,
-          },
-        }
-      );
-    } else {
-      const update = () => {
-        const rect = band.getBoundingClientRect();
-        const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
-        rows[0].style.transform = `translate3d(${(8 - progress * 32).toFixed(2)}%, 0, 0)`;
-        rows[1].style.transform = `translate3d(${(-24 + progress * 32).toFixed(2)}%, 0, 0)`;
-      };
-      window.addEventListener("scroll", update, { passive: true });
-      update();
-    }
+    band.appendChild(buildTrack(words.slice(0, 4), false));
+    band.appendChild(buildTrack(words.slice(-4).reverse(), true));
+    footer.parentElement.insertBefore(band, footer);
   }
 
   function initScrollHud() {
@@ -1002,6 +1043,7 @@
 
   function boot() {
     initQuickPeekDrawer();
+    initNavHoverPreview();
     initButtonRolls();
     initTextScramble();
     initAutoMarquee();
