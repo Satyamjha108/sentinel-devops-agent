@@ -1473,6 +1473,210 @@ dialog.k-drawer[open].is-visible::backdrop {
   }
 }
 
+/* ==========================================================================
+   BOTTOM-LEFT "ADMIN" CREATOR CORNER TAB (Features Satyam's studio portrait!)
+   Cleanly opposite ASK ME / Scroll HUD on bottom-right. 0px radius, CSP safe.
+   ========================================================================== */
+.k-admin-tab {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 975;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.72rem 0.3rem 0.3rem;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  cursor: pointer;
+  border-radius: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.k-admin-tab:hover,
+.k-admin-tab:focus-visible {
+  border-color: var(--accent, #c86d3b);
+  background-color: var(--bg-plane, #181713);
+  outline: none;
+}
+
+.k-admin-avatar {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--accent, #c86d3b);
+  flex-shrink: 0;
+}
+
+.k-admin-tab-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.k-admin-tab-role {
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+}
+
+.k-admin-tab-name {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--ink, #eae6dc);
+  white-space: nowrap;
+}
+
+.k-admin-card {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 4.55rem;
+  z-index: 99975;
+  width: min(312px, calc(100vw - 2rem));
+  border: 1px solid var(--accent, #c86d3b);
+  border-top: 2px solid var(--accent, #c86d3b);
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  border-radius: 0;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.k-admin-card.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.k-admin-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid var(--rule, #2f2d25);
+  background-color: var(--bg-plane, #181713);
+}
+
+.k-admin-card-img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--accent, #c86d3b);
+  flex-shrink: 0;
+}
+
+.k-admin-card-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.k-admin-card-eyebrow {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+}
+
+.k-admin-card-name {
+  margin: 0;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: 1.28rem;
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--ink, #eae6dc);
+}
+
+.k-admin-card-sub {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--ink-muted, #aba597);
+}
+
+.k-admin-card-body {
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.k-admin-card-status {
+  margin: 0;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--sage, #7f8f7d);
+  text-transform: uppercase;
+}
+
+.k-admin-card-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.k-admin-card-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.46rem 0.5rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--rule-strong, #4a463b);
+  color: var(--ink, #eae6dc);
+  background-color: transparent;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.k-admin-card-link:hover {
+  border-color: var(--accent, #c86d3b);
+  background-color: var(--accent, #c86d3b);
+  color: var(--accent-ink, #11110e);
+}
+
+@media (max-width: 680px) {
+  .k-admin-tab {
+    left: 0.9rem;
+    bottom: max(0.95rem, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0.3rem 0.6rem 0.3rem 0.3rem;
+  }
+
+  .k-admin-tab-name {
+    display: none;
+  }
+
+  .k-admin-card {
+    left: 0.9rem;
+    right: 0.9rem;
+    width: auto;
+    bottom: calc(max(0.95rem, env(safe-area-inset-bottom)) + 52px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-admin-card {
+    transition: none;
+  }
+}
+
 /* Zero-JS / Mobile Architectural Horizon Grid Fallback (replaces 689 KB WebGL Three.js on phones!) */
 .hero-stage.is-lite-hero::before {
   content: "";

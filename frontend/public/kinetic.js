@@ -715,7 +715,7 @@
 
     document.addEventListener("pointerover", (ev) => {
       if (!(ev.target instanceof Element)) return;
-      if (ev.target.closest("header, nav, dialog, .k-drawer, .k-nav-preview, .k-ask-fab, .k-ask-panel")) {
+      if (ev.target.closest("header, nav, dialog, .k-drawer, .k-nav-preview, .k-ask-fab, .k-ask-panel, .k-admin-tab, .k-admin-card")) {
         reticle.classList.add("is-hidden");
         setLbl("");
         return;
@@ -1087,7 +1087,7 @@
         title: "Phone Link for Mac (v2.0.0, MIT)",
         keys: "phone link mac android mirroring wifi bluetooth sms calls peerguard tcp 48721 google rank brew homebrew",
         answer:
-          "Android-to-macOS continuity over local Wi-Fi (TCP 48721 to 48724) with Bluetooth fallback, zero cloud relays, 22 FPS screen mirroring, two-way audio, SMS inbox, and PeerGuard IP authentication. Ranked #1 on Google for 'phone link mac github'.",
+          "Android-to-macOS continuity over local Wi-Fi (TCP 48721 to 48724) with Bluetooth fallback, zero cloud relays, 22 FPS screen mirroring, two-way audio, SMS inbox, and PeerGuard IP authentication. Ranked #1 on Google for 'phone link mac satyam kumar' and 'satyam'.",
         links: [
           { label: "Live Site", href: "https://satyamkumar.me/phone-link-mac/" },
           { label: "Source", href: "https://github.com/Satyamjha108/phone-link-mac", external: true },
@@ -1463,6 +1463,113 @@
     });
   }
 
+  /* Bottom-left "Admin" Creator Tab featuring Satyam's warm-obsidian studio portrait */
+  function initAdminTab() {
+    if (document.querySelector(".k-admin-tab")) return;
+    const scriptNode =
+      document.currentScript || document.querySelector('script[src*="kinetic.js"]');
+    let portraitSrc = "./admin-portrait.webp";
+    try {
+      if (scriptNode && scriptNode.src) {
+        portraitSrc = new URL("admin-portrait.webp", scriptNode.src).href;
+      }
+    } catch {
+      portraitSrc = "./admin-portrait.webp";
+    }
+
+    const tab = el("button", "k-admin-tab");
+    tab.type = "button";
+    tab.setAttribute("aria-label", "Site admin and creator: Satyam Kumar");
+    tab.setAttribute("aria-expanded", "false");
+
+    const avatar = el("img", "k-admin-avatar");
+    avatar.src = portraitSrc;
+    avatar.alt = "Satyam Kumar";
+    avatar.width = 30;
+    avatar.height = 30;
+    avatar.loading = "lazy";
+    avatar.decoding = "async";
+
+    const copy = el("span", "k-admin-tab-copy");
+    copy.appendChild(el("span", "k-admin-tab-role", "Admin"));
+    copy.appendChild(el("span", "k-admin-tab-name", "Satyam"));
+
+    tab.appendChild(avatar);
+    tab.appendChild(copy);
+    document.body.appendChild(tab);
+
+    let card = null;
+
+    function mountCard() {
+      if (card) return;
+      card = el("aside", "k-admin-card");
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-label", "Satyam Kumar site admin profile");
+
+      const top = el("div", "k-admin-card-top");
+      const bigImg = el("img", "k-admin-card-img");
+      bigImg.src = portraitSrc;
+      bigImg.alt = "Portrait of Satyam Kumar";
+      bigImg.width = 64;
+      bigImg.height = 64;
+      bigImg.decoding = "async";
+
+      const info = el("div", "k-admin-card-info");
+      info.appendChild(el("span", "k-admin-card-eyebrow", "Admin / Builder"));
+      info.appendChild(el("h3", "k-admin-card-name", "Satyam Kumar"));
+      info.appendChild(el("p", "k-admin-card-sub", "B.Tech AI & ML, Sandip University, Nashik"));
+      top.appendChild(bigImg);
+      top.appendChild(info);
+
+      const body = el("div", "k-admin-card-body");
+      body.appendChild(el("p", "k-admin-card-status", "Open to internships & hackathons"));
+
+      const links = el("div", "k-admin-card-links");
+      [
+        { label: "Portfolio", href: "https://satyamkumar.me/", ext: false },
+        { label: "GitHub", href: "https://github.com/Satyamjha108", ext: true },
+        { label: "LinkedIn", href: "https://linkedin.com/in/satyamkumarjhha", ext: true },
+        { label: "Email", href: "mailto:Satyamjha8424@gmail.com", ext: false },
+      ].forEach((lk) => {
+        const a = el("a", "k-admin-card-link", lk.label);
+        a.href = lk.href;
+        if (lk.ext) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        links.appendChild(a);
+      });
+      body.appendChild(links);
+
+      card.appendChild(top);
+      card.appendChild(body);
+      document.body.appendChild(card);
+    }
+
+    function toggle(forceOpen) {
+      mountCard();
+      const willOpen = typeof forceOpen === "boolean" ? forceOpen : !card.classList.contains("is-open");
+      card.classList.toggle("is-open", willOpen);
+      tab.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    }
+
+    tab.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggle();
+    });
+    document.addEventListener("click", (ev) => {
+      if (card?.classList.contains("is-open") && !card.contains(ev.target) && !tab.contains(ev.target)) {
+        toggle(false);
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && card?.classList.contains("is-open")) {
+        toggle(false);
+        tab.focus();
+      }
+    });
+  }
+
   function boot() {
     initQuickPeekDrawer();
     initNavHoverPreview();
@@ -1477,6 +1584,7 @@
     initDirectionalSweeps();
     initSharedReticle();
     initAskMeAssistant();
+    initAdminTab();
   }
 
   if (document.readyState === "loading") {
