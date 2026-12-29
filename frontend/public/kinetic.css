@@ -807,6 +807,35 @@ dialog.k-drawer[open].is-visible::backdrop {
   }
 }
 
+/* Zero-JS / Mobile Architectural Horizon Grid Fallback (replaces 689 KB WebGL Three.js on phones!) */
+.hero-stage.is-lite-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image:
+    linear-gradient(to right, var(--rule, #2f2d25) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule, #2f2d25) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+}
+
+.hero-stage.is-lite-hero::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  top: 18%;
+  width: min(56vw, 320px);
+  height: 60%;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid var(--accent, #c86d3b);
+  opacity: 0.24;
+}
+
 @media (max-width: 900px), (pointer: coarse) {
   .k-watermark,
   .k-footer-mark,

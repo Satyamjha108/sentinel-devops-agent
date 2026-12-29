@@ -463,7 +463,7 @@
   }
 
   function initButtonRolls() {
-    if (reducedMotion) return;
+    if (reducedMotion || !finePointer) return;
     document.querySelectorAll(".btn, .btn-primary, .btn-secondary, .btn-outline").forEach((btn) => {
       if (btn.dataset.rollInit === "true" || btn.dataset.kRoll === "true" || btn.children.length > 0) return;
       const label = btn.textContent.trim();
