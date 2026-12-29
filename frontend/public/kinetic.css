@@ -1,0 +1,835 @@
+/* Satyam Suite Canonical Kinetic Print Press & Quick-Peek Drawer Module
+ * Zero dependencies, zero shadows, zero backdrop blur, 0px radius, CSP safe.
+ * Honors prefers-reduced-motion and @media (hover: hover) and (pointer: fine).
+ */
+
+/* Smooth cross-page vertical architectural curtain wipe */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: k-page-out 0.36s cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: k-page-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes k-page-out {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 0.35;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes k-page-in {
+  from {
+    opacity: 0.82;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Safe horizontal clipping (never overflow:hidden so sticky works) */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Hollow copper italic stroke display accent */
+.k-hero-stroke {
+  font-style: italic;
+  color: transparent !important;
+  -webkit-text-stroke: 1.4px var(--accent, #c86d3b);
+  transition: color 0.32s ease;
+}
+
+.k-hero-stroke:hover {
+  color: var(--accent, #c86d3b) !important;
+}
+
+/* Rolling-text micro-interaction for buttons */
+.k-roll-mask {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+  height: 1.25em;
+  vertical-align: middle;
+}
+
+.k-roll-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.k-roll-inner > span {
+  display: block;
+  line-height: 1.25;
+  height: 1.25em;
+}
+
+:is(a, button):hover > .k-roll-mask > .k-roll-inner,
+:is(a, button):focus-visible > .k-roll-mask > .k-roll-inner {
+  transform: translateY(-50%);
+}
+
+/* Kinetic velocity-reactive marquee ribbon */
+.k-marquee {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  border-top: 1px solid var(--rule, #2f2d25);
+  border-bottom: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-plane, #181713);
+  padding-block: clamp(1rem, 2vw, 1.6rem);
+  user-select: none;
+}
+
+.k-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.k-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.35rem, 2.8vw, 2.5rem);
+  padding-right: clamp(1.35rem, 2.8vw, 2.5rem);
+  flex-shrink: 0;
+}
+
+.k-marquee-word {
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: clamp(1.75rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink, #eae6dc);
+  white-space: nowrap;
+}
+
+.k-marquee-word.is-stroke {
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1.1px var(--ink-muted, #aba597);
+}
+
+.k-marquee-word.is-accent {
+  font-style: italic;
+  color: var(--accent, #c86d3b);
+}
+
+.k-marquee-sep {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  color: var(--accent, #c86d3b);
+  opacity: 0.8;
+}
+
+/* Drifting hollow section watermark numbers */
+.k-watermark-host {
+  position: relative;
+  overflow-x: clip;
+}
+
+.k-watermark {
+  position: absolute;
+  right: 0;
+  top: -0.18em;
+  z-index: 0;
+  pointer-events: none;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-style: italic;
+  font-size: clamp(4.8rem, 12vw, 10.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--rule-strong, #4a463b);
+  opacity: 0.48;
+  will-change: transform;
+}
+
+.k-watermark-host > :not(.k-watermark):not(.editorial-rule) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Directional-entry hover sweep helper */
+.k-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.k-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: color-mix(in oklab, var(--bg-panel, #201f1a) 84%, var(--accent, #c86d3b));
+  transform: scaleY(0);
+  transform-origin: var(--k-origin, top center);
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-sweep:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+/* Architectural mega-wordmark footer band */
+.k-footer-mark-wrap {
+  margin-top: clamp(2.25rem, 5vw, 3.75rem);
+  padding-top: clamp(0.9rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--rule, #2f2d25);
+  overflow: hidden;
+  text-align: center;
+  user-select: none;
+}
+
+.k-footer-mark {
+  display: block;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 12.5vw, 11.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  color: transparent;
+  -webkit-text-stroke: 1.1px var(--rule-strong, #4a463b);
+  white-space: nowrap;
+  will-change: transform;
+  transition: -webkit-text-stroke-color 0.35s ease;
+}
+
+.k-footer-mark em {
+  font-style: italic;
+  -webkit-text-stroke: 1.1px var(--accent, #c86d3b);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-footer-mark-wrap:hover .k-footer-mark {
+    -webkit-text-stroke-color: var(--ink-muted, #aba597);
+  }
+}
+
+/* Unified 0px architectural cursor reticle (desktop fine-pointer only) */
+.k-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99990;
+  pointer-events: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--accent, #c86d3b);
+  background-color: transparent;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(-999px, -999px, 0);
+  opacity: 0;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    opacity 0.16s ease;
+  will-change: transform, opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-reticle {
+    display: flex;
+  }
+}
+
+.k-reticle.is-active {
+  opacity: 1;
+}
+
+.k-reticle.is-labeled {
+  width: auto;
+  min-width: 56px;
+  height: 24px;
+  padding-inline: 0.5rem;
+  background-color: var(--accent, #c86d3b);
+  border-color: var(--accent, #c86d3b);
+}
+
+.k-reticle.is-hidden {
+  opacity: 0 !important;
+}
+
+.k-reticle-label {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ink, #11110e);
+  white-space: nowrap;
+  display: none;
+}
+
+.k-reticle.is-labeled .k-reticle-label {
+  display: block;
+}
+
+/* ==========================================================================
+   QUICK-PEEK SIDE DRAWER (<dialog>, 0px radius, copper rule, instant nav tabs)
+   ========================================================================== */
+dialog.k-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  width: min(460px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 2px solid var(--accent, #c86d3b);
+  border-radius: 0;
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog.k-drawer:not([open]) {
+  display: none;
+}
+
+dialog.k-drawer[open].is-visible {
+  transform: translate3d(0, 0, 0);
+}
+
+dialog.k-drawer::backdrop {
+  background-color: rgba(8, 8, 6, 0.72);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+dialog.k-drawer[open].is-visible::backdrop {
+  opacity: 1;
+}
+
+.k-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-plane, #181713);
+}
+
+.k-drawer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+}
+
+.k-drawer-dot {
+  width: 7px;
+  height: 7px;
+  background-color: var(--accent, #c86d3b);
+  display: inline-block;
+  animation: k-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes k-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.k-drawer-close {
+  appearance: none;
+  background-color: transparent;
+  border: 1px solid var(--rule-strong, #4a463b);
+  color: var(--ink, #eae6dc);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  border-radius: 0;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.k-drawer-close:hover,
+.k-drawer-close:focus-visible {
+  border-color: var(--accent, #c86d3b);
+  color: var(--accent, #c86d3b);
+  outline: none;
+}
+
+.k-drawer-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule, #2f2d25);
+  background-color: var(--bg-plane, #181713);
+  scrollbar-width: none;
+}
+
+.k-drawer-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.k-drawer-tab {
+  appearance: none;
+  flex: 1 0 auto;
+  border: 0;
+  border-right: 1px solid var(--rule, #2f2d25);
+  border-bottom: 2px solid transparent;
+  background-color: transparent;
+  color: var(--ink-muted, #aba597);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  padding: 0.78rem 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.k-drawer-tab:last-child {
+  border-right: 0;
+}
+
+.k-drawer-tab:hover {
+  color: var(--ink, #eae6dc);
+}
+
+.k-drawer-tab[aria-selected="true"] {
+  color: var(--ink, #eae6dc);
+  border-bottom-color: var(--accent, #c86d3b);
+  background-color: var(--bg-void, #11110e);
+}
+
+.k-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.4rem 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.k-drawer-eyebrow {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+  margin: 0;
+}
+
+.k-drawer-title {
+  margin: 0;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(1.85rem, 4vw, 2.45rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--ink, #eae6dc);
+}
+
+.k-drawer-summary {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-muted, #aba597);
+}
+
+.k-drawer-media {
+  position: relative;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-plane, #181713);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.k-drawer-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.k-drawer-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-strong, #4a463b);
+}
+
+.k-drawer-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule, #2f2d25);
+  text-decoration: none;
+  color: var(--ink, #eae6dc);
+}
+
+.k-drawer-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.k-drawer-item-idx {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: var(--accent, #c86d3b);
+}
+
+.k-drawer-item-title {
+  margin: 0;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink, #eae6dc);
+}
+
+.k-drawer-item-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-muted, #aba597);
+}
+
+.k-drawer-item-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--rule, #2f2d25);
+  margin-bottom: 0.35rem;
+}
+
+.k-drawer-item-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.k-drawer-pill {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink, #eae6dc);
+  border: 1px solid var(--rule-strong, #4a463b);
+  padding: 0.3rem 0.58rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.k-drawer-pill:hover {
+  border-color: var(--accent, #c86d3b);
+  background-color: var(--accent, #c86d3b);
+  color: var(--accent-ink, #11110e);
+}
+
+.k-drawer-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint, #948e80);
+}
+
+.k-drawer-foot {
+  display: flex;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-plane, #181713);
+}
+
+.k-drawer-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 0.85rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: transparent;
+  color: var(--ink, #eae6dc);
+  cursor: pointer;
+  border-radius: 0;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.k-drawer-btn:hover {
+  border-color: var(--ink, #eae6dc);
+  background-color: var(--bg-panel, #201f1a);
+}
+
+.k-drawer-btn.is-primary {
+  background-color: var(--accent, #c86d3b);
+  border-color: var(--accent, #c86d3b);
+  color: var(--accent-ink, #11110e);
+  font-weight: 500;
+}
+
+.k-drawer-btn.is-primary:hover {
+  background-color: var(--accent-hover, #da7d49);
+  border-color: var(--accent-hover, #da7d49);
+}
+
+/* Interactive Press-Proof Wipe Comparator inside Drawer */
+.k-proof-wipe {
+  position: relative;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-panel, #201f1a);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.k-proof-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 1.2rem;
+  background-color: var(--bg-inset, #0d0d0a);
+}
+
+.k-proof-under-label {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+}
+
+.k-proof-under-val {
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--ink, #eae6dc);
+}
+
+.k-proof-over {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--k-split, 68%));
+  transition: clip-path 0.08s linear;
+}
+
+.k-proof-over img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.k-proof-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--k-split, 68%);
+  width: 2px;
+  background-color: var(--accent, #c86d3b);
+  pointer-events: none;
+}
+
+.k-proof-hint {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint, #948e80);
+  margin: -0.6rem 0 0;
+}
+
+/* ==========================================================================
+   ROUND 5: SCROLL-VELOCITY TYPE SKEW, OPPOSING SCRUB BANDS & READING HUD
+   ========================================================================== */
+.k-vel-heading {
+  will-change: transform;
+  transform-origin: left center;
+}
+
+/* Opposing dual-row scroll-scrubbed kinetic display band */
+.k-oppose-band {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  border-top: 1px solid var(--rule, #2f2d25);
+  border-bottom: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-plane, #181713);
+  padding-block: clamp(2rem, 5vw, 3.8rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.35rem, 1vw, 0.75rem);
+  user-select: none;
+}
+
+.k-oppose-row {
+  display: block;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7.6vw, 6.8rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--ink, #eae6dc);
+  will-change: transform;
+}
+
+.k-oppose-row.is-stroke {
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--accent, #c86d3b);
+}
+
+/* Fixed 0px bottom-right live scroll chapter HUD (desktop/tablet) */
+.k-scroll-hud {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.k-scroll-hud.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.k-scroll-hud:hover,
+.k-scroll-hud:focus-visible {
+  border-color: var(--accent, #c86d3b);
+  outline: none;
+}
+
+.k-hud-bar {
+  position: relative;
+  width: 2px;
+  height: 18px;
+  background-color: var(--rule, #2f2d25);
+  overflow: hidden;
+  display: inline-block;
+}
+
+.k-hud-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent, #c86d3b);
+  transform-origin: bottom center;
+  transform: scaleY(0);
+}
+
+.k-hud-sec {
+  color: var(--ink-muted, #aba597);
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.k-hud-pct {
+  color: var(--accent, #c86d3b);
+  min-width: 3.4ch;
+  text-align: right;
+}
+
+@media (max-width: 680px) {
+  .k-scroll-hud {
+    display: none;
+  }
+}
+
+/* Reduced motion & mobile guardrails */
+@media (prefers-reduced-motion: reduce) {
+  dialog.k-drawer,
+  dialog.k-drawer::backdrop,
+  .k-roll-inner,
+  .k-sweep::before,
+  .k-scroll-hud {
+    transition: none !important;
+  }
+
+  .k-drawer-dot {
+    animation: none;
+  }
+
+  .k-marquee-track,
+  .k-watermark,
+  .k-footer-mark,
+  .k-oppose-row,
+  .k-vel-heading {
+    transform: none !important;
+  }
+
+  .k-reticle {
+    display: none !important;
+  }
+}
