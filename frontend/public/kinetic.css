@@ -807,6 +807,15 @@ dialog.k-drawer[open].is-visible::backdrop {
   }
 }
 
+@media (max-width: 900px), (pointer: coarse) {
+  .k-watermark,
+  .k-footer-mark,
+  .k-vel-heading,
+  .k-oppose-row {
+    will-change: auto;
+  }
+}
+
 /* Reduced motion & mobile guardrails */
 @media (prefers-reduced-motion: reduce) {
   dialog.k-drawer,

@@ -513,40 +513,73 @@
     hero.insertAdjacentElement("afterend", band);
 
     if (reducedMotion) return;
+    const isCoarse = !finePointer;
     let offset = 0;
     let dir = -1;
     let boost = 0;
     let skew = 0;
     let lastY = window.scrollY;
     let lastT = performance.now();
+    let visible = true;
+    let rafId = 0;
 
     window.addEventListener(
       "scroll",
       () => {
+        if (!visible) return;
         const now = performance.now();
         const dt = Math.max(8, now - lastT);
         const dy = window.scrollY - lastY;
         lastY = window.scrollY;
         lastT = now;
         if (Math.abs(dy) > 0.5) dir = dy > 0 ? -1 : 1;
-        boost = Math.max(-14, Math.min(14, boost + (dy / dt) * 6));
+        if (!isCoarse) boost = Math.max(-14, Math.min(14, boost + (dy / dt) * 6));
       },
       { passive: true }
     );
 
     function frame() {
+      if (!visible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const half = track.scrollWidth / 2;
       if (half > 0) {
         boost *= 0.92;
         offset += dir * 0.65 + boost * -0.85;
         if (offset <= -half) offset += half;
         if (offset > 0) offset -= half;
-        skew += (Math.max(-7, Math.min(7, boost * -0.5)) - skew) * 0.14;
-        track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+        if (isCoarse) {
+          track.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0)`;
+        } else {
+          skew += (Math.max(-7, Math.min(7, boost * -0.5)) - skew) * 0.14;
+          track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+        }
       }
-      window.requestAnimationFrame(frame);
+      rafId = window.requestAnimationFrame(frame);
     }
-    window.requestAnimationFrame(frame);
+
+    const start = () => {
+      if (!rafId && visible && !document.hidden) {
+        rafId = window.requestAnimationFrame(frame);
+      }
+    };
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          visible = entries.some((e) => e.isIntersecting);
+          if (visible) start();
+          else if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        },
+        { rootMargin: "120px" }
+      );
+      io.observe(band);
+    }
+    start();
   }
 
   function initWatermarksAndHeroScrub() {
@@ -616,16 +649,16 @@
         footer.appendChild(wrap);
         gsap.fromTo(
           span,
-          { yPercent: 34, letterSpacing: "-0.06em" },
+          { yPercent: 32, scale: 0.94 },
           {
             yPercent: 0,
-            letterSpacing: "-0.03em",
+            scale: 1,
             ease: "none",
             scrollTrigger: {
               trigger: footer,
               start: "top bottom",
               end: "bottom bottom",
-              scrub: 0.6,
+              scrub: 0.5,
             },
           }
         );
@@ -772,7 +805,8 @@
   }
 
   function initVelocityHeadings() {
-    if (reducedMotion) return;
+    // Desktop fine-pointer only (mobile GPUs stutter on continuous serif skewY repaints)
+    if (reducedMotion || !finePointer) return;
     const headings = Array.from(document.querySelectorAll(".section-title, main section > .container > h2"));
     if (headings.length === 0) return;
     headings.forEach((h) => h.classList.add("k-vel-heading"));
@@ -903,7 +937,9 @@
     hud.appendChild(pctLabel);
     document.body.appendChild(hud);
 
+    let hudPending = false;
     const update = () => {
+      hudPending = false;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = Math.max(0, Math.min(1, window.scrollY / max));
       const pct = Math.round(ratio * 100);
@@ -925,7 +961,16 @@
       window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
     });
 
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!hudPending) {
+          hudPending = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
     update();
   }
 
