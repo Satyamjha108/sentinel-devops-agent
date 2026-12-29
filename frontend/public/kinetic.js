@@ -715,7 +715,7 @@
 
     document.addEventListener("pointerover", (ev) => {
       if (!(ev.target instanceof Element)) return;
-      if (ev.target.closest("header, nav, dialog, .k-drawer, .k-nav-preview")) {
+      if (ev.target.closest("header, nav, dialog, .k-drawer, .k-nav-preview, .k-ask-fab, .k-ask-panel")) {
         reticle.classList.add("is-hidden");
         setLbl("");
         return;
@@ -1041,6 +1041,428 @@
     });
   }
 
+  /* ==========================================================================
+     CORNER "ASK ME" GROUNDED AI ASSISTANT (Zero backend, zero phone lag!)
+     - Zero DOM indexing or panel creation until the FIRST click on ASK ME.
+     - Field-weighted token + bigram + synonym search over Satyam's verified
+       knowledge base AND live current-page sections (capped at 120 nodes).
+     - Strict CSP safe: zero innerHTML, zero fetch, zero secrets, zero rAF.
+     ========================================================================== */
+  function initAskMeAssistant() {
+    if (document.querySelector(".k-ask-fab")) return;
+
+    const fab = el("button", "k-ask-fab");
+    fab.type = "button";
+    fab.setAttribute("aria-label", "Ask Satyam assistant");
+    fab.setAttribute("aria-expanded", "false");
+    const fabDot = el("span", "k-ask-dot");
+    fabDot.setAttribute("aria-hidden", "true");
+    fab.appendChild(fabDot);
+    fab.appendChild(el("span", "", "Ask Me"));
+    document.body.appendChild(fab);
+
+    // Verified grounded facts (never fabricated)
+    const BASE_KB = [
+      {
+        source: "Portfolio Bio",
+        title: "Who is Satyam Kumar?",
+        keys: "satyam kumar bio about student founder developer designer photographer nashik sandip university",
+        answer:
+          "Satyam Kumar is an AI-First Developer and B.Tech AI & ML student at Sandip University, Nashik (2026 to 2030). He builds native macOS and Android apps, local-first AI systems, and privacy-focused open-source tools. At age 9 he cracked both JNVST and Sainik School entrance exams at the same time.",
+        links: [
+          { label: "Portfolio", href: "https://satyamkumar.me/" },
+          { label: "GitHub", href: "https://github.com/Satyamjha108", external: true },
+        ],
+      },
+      {
+        source: "Education",
+        title: "Education & Timeline (2022 to 2026)",
+        keys: "education school college university sandip nashik patna pw vidyapeeth jee jnv madhubani class 10 12 95%",
+        answer:
+          "Currently B.Tech AI & ML at Sandip University, Nashik (2026 to 2030). Spent 2024 to 2025 preparing for IIT-JEE at PW Vidyapeeth, Patna (Class 12 PCM). Previously studied at Jawahar Navodaya Vidyalaya (JNV), Madhubani (2019 to 2024), scoring 95% in Class 10 CBSE.",
+        links: [{ label: "Timeline", href: "#timeline", local: true }],
+      },
+      {
+        source: "Flagship Project",
+        title: "Phone Link for Mac (v2.0.0, MIT)",
+        keys: "phone link mac android mirroring wifi bluetooth sms calls peerguard tcp 48721 google rank brew homebrew",
+        answer:
+          "Android-to-macOS continuity over local Wi-Fi (TCP 48721 to 48724) with Bluetooth fallback, zero cloud relays, 22 FPS screen mirroring, two-way audio, SMS inbox, and PeerGuard IP authentication. Ranked #1 on Google for 'phone link mac github'.",
+        links: [
+          { label: "Live Site", href: "https://satyamkumar.me/phone-link-mac/" },
+          { label: "Source", href: "https://github.com/Satyamjha108/phone-link-mac", external: true },
+        ],
+      },
+      {
+        source: "Flagship Project",
+        title: "Tare Suite (v1.1.0, MIT)",
+        keys: "tare mac cleaner storage disk ollama duplicate gguf lm studio space lens cli swiftui pocket droid ios android 70 gib",
+        answer:
+          "Zero-dependency, offline, Trash-first storage cleaner across macOS (SwiftUI + CLI), iPhone (Tare Pocket), and Android (Tare Droid). Catches hidden Ollama duplicate blobs and orphaned emulators, reclaiming ~70 GiB in a single teardown with 0 bytes outbound telemetry.",
+        links: [
+          { label: "Live Site", href: "https://satyamkumar.me/tare-mac/" },
+          { label: "Source", href: "https://github.com/Satyamjha108/tare-mac", external: true },
+        ],
+      },
+      {
+        source: "Flagship Project",
+        title: "MacLink Hotspot (v1.3.0)",
+        keys: "maclink hotspot awdl wifi usb bridge kernelsu root android macos 5 ghz 40 mbps proxy tmpfs",
+        answer:
+          "Direct 5-mode wireless and USB internet bridge between Apple Silicon macOS (awdl0 / en0) and rooted Android (KernelSU). Delivers 5 GHz peer-to-peer AWDL, dual-stack C LAN proxy (40.0 Mbps loopback), USB modes, and RAM-only tmpfs kernel rollback (0 bytes /vendor diff).",
+        links: [
+          { label: "Live Site", href: "https://satyamkumar.me/maclink-hotspot/" },
+          { label: "Releases", href: "https://github.com/Satyamjha108/maclink-hotspot/releases/latest", external: true },
+        ],
+      },
+      {
+        source: "AI & Web Systems",
+        title: "CampusOS, Sentinel DevOps, Edge Vision & Bharat Civic RAG",
+        keys: "ai ml rag bm25 rrf campusos sentinel devops docker agent langgraph edge vision onnx int8 mlops bharat civic scheme scholarship zwinkit erp",
+        answer:
+          "Shipped AI & full-stack systems include CampusOS (Hybrid BM25 + Dense RRF student portal), Sentinel DevOps Agent (LangGraph PR reviewer with isolated Docker sandboxes), Edge Vision MLOps (ONNX INT8 with 75% smaller tensor RAM), Bharat Civic Scheme RAG (1.000 Recall@1 at 0.567 ms), and Zwinkit (campus delivery + print platform).",
+        links: [
+          { label: "Civic RAG", href: "https://satyamkumar.me/bharat-civic-scheme-rag/" },
+          { label: "Zwinkit", href: "https://satyamkumar.me/zwinkit/" },
+        ],
+      },
+      {
+        source: "Open Source",
+        title: "Upstream Open Source PRs (8 Open)",
+        keys: "open source pr pull request litellm openllmetry awesome-mac github contribute",
+        answer:
+          "Satyam has 8 open upstream pull requests across BerriAI/litellm (#58464), traceloop/openllmetry (#4957, #4855, #4856), jaywcjlove/awesome-mac (#6476, #6095), and serhii-londar/open-source-mac-os-apps (#3194, #3046).",
+        links: [{ label: "GitHub Profile", href: "https://github.com/Satyamjha108", external: true }],
+      },
+      {
+        source: "Install & Homebrew",
+        title: "How to Install / Download",
+        keys: "install download brew homebrew tap cask dmg apk release macos android",
+        answer:
+          "Native macOS apps (Tare Suite, Phone Link for Mac) ship via Satyamjha108/homebrew-tap, DMG releases, and Android APKs directly from GitHub Releases. Everything is free, open-source, and offline-first.",
+        links: [
+          { label: "Homebrew Tap", href: "https://github.com/Satyamjha108/homebrew-tap", external: true },
+          { label: "Phone Link Releases", href: "https://github.com/Satyamjha108/phone-link-mac/releases/latest", external: true },
+        ],
+      },
+      {
+        source: "Contact & Hiring",
+        title: "Internships, Hackathons & Contact",
+        keys: "contact email hire internship hackathon collaborate mail linkedin x twitter instagram",
+        answer:
+          "Satyam is actively open to AI/ML internships, hackathons, product design, and native macOS/Android collaborations. Reach out directly at Satyamjha8424@gmail.com or connect on GitHub, LinkedIn, and X (@Satyam_jhha).",
+        links: [
+          { label: "Email Satyam", href: "mailto:Satyamjha8424@gmail.com" },
+          { label: "LinkedIn", href: "https://linkedin.com/in/satyamkumarjhha", external: true },
+          { label: "X / Twitter", href: "https://x.com/Satyam_jhha", external: true },
+        ],
+      },
+      {
+        source: "Tech Stack",
+        title: "Skills, Languages & Stack",
+        keys: "skills stack languages swift swiftui kotlin python fastapi react typescript c docker onnx threejs gsap",
+        answer:
+          "Native & Systems: SwiftUI, Kotlin, C, KernelSU/AWDL, TCP sockets. AI & Backend: Python, FastAPI, Hybrid RAG (BM25 + RRF), LangGraph, ONNX INT8, Docker. Web: HTML/CSS/ES modules, React, Vite, GSAP, Three.js.",
+        links: [{ label: "View GitHub", href: "https://github.com/Satyamjha108", external: true }],
+      },
+    ];
+
+    const SYNONYMS = {
+      hire: ["contact", "email", "internship", "hackathon"],
+      job: ["internship", "contact", "email"],
+      resume: ["bio", "education", "timeline", "skills"],
+      cv: ["bio", "education", "timeline", "skills"],
+      mail: ["email", "contact"],
+      cleaner: ["tare", "storage", "disk", "ollama"],
+      disk: ["tare", "storage", "cleaner"],
+      mirror: ["phone", "link", "android", "wifi"],
+      sms: ["phone", "link", "android"],
+      hotspot: ["maclink", "awdl", "usb"],
+      delivery: ["zwinkit", "campus"],
+      print: ["zwinkit", "campus"],
+      study: ["education", "school", "college", "sandip", "jnv"],
+      school: ["education", "jnv", "madhubani", "patna"],
+      college: ["sandip", "education", "university"],
+      brew: ["homebrew", "install", "download"],
+      repo: ["github", "source", "open"],
+      code: ["github", "source", "stack"],
+      who: ["bio", "satyam", "about"],
+      projects: ["phone", "tare", "maclink", "campusos", "sentinel"],
+      work: ["phone", "tare", "maclink", "projects"],
+    };
+
+    const STOP = new Set(["the", "and", "for", "with", "that", "this", "from", "are", "was", "have", "has", "you", "your", "how", "what", "why", "where", "when", "can", "tell", "about", "me", "is", "in", "on", "of", "to", "a", "an", "do", "does"]);
+
+    function tokenize(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s%#]/g, " ")
+        .split(/\s+/)
+        .filter((t) => t.length >= 2 && !STOP.has(t));
+    }
+
+    let kb = null;
+    let panel = null;
+    let logEl = null;
+    let inputEl = null;
+
+    function buildIndexOnce() {
+      if (kb) return kb;
+      const docs = BASE_KB.map((d) => ({
+        ...d,
+        localBoost: 1.0,
+        titleTokens: tokenize(d.title),
+        keyTokens: tokenize(d.keys),
+        bodyTokens: tokenize(d.answer),
+        blob: `${d.title} ${d.keys} ${d.answer}`.toLowerCase(),
+      }));
+
+      // Scan up to 120 concise nodes from the CURRENT page (runs ONCE on first open!)
+      const sections = Array.from(document.querySelectorAll("main section, main article")).slice(0, 18);
+      let count = 0;
+      sections.forEach((sec) => {
+        if (count >= 120) return;
+        const h = sec.querySelector("h1, h2, h3");
+        const p = sec.querySelector("p");
+        const title = h?.textContent?.replace(/\s+/g, " ").trim() || "";
+        const body = p?.textContent?.replace(/\s+/g, " ").trim().slice(0, 260) || "";
+        if (!title || body.length < 24) return;
+        const id = sec.id || "";
+        docs.push({
+          source: "This Page",
+          title,
+          keys: id.replace(/[-_]/g, " "),
+          answer: body,
+          links: id ? [{ label: "Jump to Section", href: `#${id}`, local: true }] : [],
+          localBoost: 1.32,
+          titleTokens: tokenize(title),
+          keyTokens: tokenize(id.replace(/[-_]/g, " ")),
+          bodyTokens: tokenize(body),
+          blob: `${title} ${id} ${body}`.toLowerCase(),
+        });
+        count += 1;
+      });
+
+      kb = docs;
+      return kb;
+    }
+
+    function search(query) {
+      const docs = buildIndexOnce();
+      const rawTokens = tokenize(query);
+      if (rawTokens.length === 0) return [];
+
+      const expanded = new Set(rawTokens);
+      rawTokens.forEach((tok) => {
+        (SYNONYMS[tok] || []).forEach((s) => expanded.add(s));
+      });
+      const terms = Array.from(expanded);
+      const qLower = query.toLowerCase().trim();
+
+      const scored = docs
+        .map((doc) => {
+          let score = 0;
+          terms.forEach((t) => {
+            if (doc.titleTokens.includes(t)) score += 4.0;
+            if (doc.keyTokens.includes(t)) score += 2.6;
+            if (doc.bodyTokens.includes(t)) score += 1.0;
+          });
+          // Two-word exact phrase bigram bonus
+          if (rawTokens.length >= 2) {
+            for (let i = 0; i < rawTokens.length - 1; i += 1) {
+              const bg = `${rawTokens[i]} ${rawTokens[i + 1]}`;
+              if (doc.blob.includes(bg)) score += 2.2;
+            }
+          }
+          if (qLower.length >= 4 && doc.blob.includes(qLower)) score += 2.5;
+          return { doc, score: score * doc.localBoost };
+        })
+        .filter((x) => x.score >= 2.0)
+        .sort((a, b) => b.score - a.score);
+
+      return scored.slice(0, 2);
+    }
+
+    function appendMessage(isUser, payload) {
+      const card = el("div", isUser ? "k-ask-msg is-user" : "k-ask-msg");
+      if (isUser) {
+        card.textContent = payload;
+      } else {
+        const meta = el("div", "k-ask-msg-meta");
+        meta.appendChild(el("span", "", payload.source || "Assistant"));
+        if (payload.conf) meta.appendChild(el("span", "k-ask-conf", payload.conf));
+        card.appendChild(meta);
+
+        const p = el("p", "", "");
+        card.appendChild(p);
+        const text = payload.answer || "";
+        if (reducedMotion || text.length < 24) {
+          p.textContent = text;
+        } else {
+          // Lightweight fast reveal (zero rAF loop)
+          let idx = 0;
+          const timer = window.setInterval(() => {
+            idx += 8;
+            p.textContent = text.slice(0, idx);
+            logEl.scrollTop = logEl.scrollHeight;
+            if (idx >= text.length) window.clearInterval(timer);
+          }, 12);
+        }
+
+        if (payload.secondary) {
+          card.appendChild(el("p", "k-ask-msg-sub", payload.secondary));
+        }
+
+        const links = payload.links || [];
+        if (links.length > 0) {
+          const row = el("div", "k-ask-links");
+          links.forEach((lk) => {
+            if (lk.local) {
+              const b = el("button", "k-ask-link", lk.label);
+              b.type = "button";
+              b.addEventListener("click", () => {
+                const target = document.querySelector(lk.href);
+                if (target) {
+                  closePanel();
+                  target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+                }
+              });
+              row.appendChild(b);
+            } else {
+              const a = el("a", "k-ask-link", lk.label);
+              a.href = lk.href;
+              if (lk.external) {
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+              }
+              row.appendChild(a);
+            }
+          });
+          card.appendChild(row);
+        }
+      }
+      logEl.appendChild(card);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function answerQuery(raw) {
+      const q = String(raw || "").trim();
+      if (!q) return;
+      appendMessage(true, q);
+      const hits = search(q);
+      if (hits.length === 0) {
+        appendMessage(false, {
+          source: "Not on this page",
+          conf: "Tip",
+          answer:
+            "I answer strictly from Satyam's verified portfolio data and this page with zero hallucinations. Try asking about flagship projects, Tare Suite, Phone Link, MacLink Hotspot, education, open source PRs, or hiring/contact.",
+          links: [
+            { label: "Email Satyam", href: "mailto:Satyamjha8424@gmail.com" },
+            { label: "GitHub", href: "https://github.com/Satyamjha108", external: true },
+          ],
+        });
+        return;
+      }
+      const top = hits[0];
+      const conf = top.score >= 7 ? "High match" : top.score >= 4 ? "Good match" : "Related";
+      const second = hits[1];
+      appendMessage(false, {
+        source: `${top.doc.source} / ${top.doc.title}`,
+        conf,
+        answer: top.doc.answer,
+        secondary: second ? `Also relevant: ${second.doc.title}.` : "",
+        links: top.doc.links || [],
+      });
+    }
+
+    function mountPanelOnce() {
+      if (panel) return;
+      panel = el("aside", "k-ask-panel");
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-label", "Ask Satyam local assistant");
+
+      const head = el("div", "k-ask-head");
+      const tw = el("div", "k-ask-title-wrap");
+      const tt = el("span", "k-ask-title");
+      const hd = el("span", "k-ask-dot");
+      hd.setAttribute("aria-hidden", "true");
+      tt.appendChild(hd);
+      tt.appendChild(el("span", "", "Ask Satyam"));
+      tw.appendChild(tt);
+      tw.appendChild(el("span", "k-ask-sub", "Local Grounded Search / Zero Cloud"));
+
+      const closeBtn = el("button", "k-ask-close", "Close");
+      closeBtn.type = "button";
+      closeBtn.addEventListener("click", closePanel);
+      head.appendChild(tw);
+      head.appendChild(closeBtn);
+
+      logEl = el("div", "k-ask-log");
+      appendMessage(false, {
+        source: "Ready",
+        conf: "Offline",
+        answer:
+          "Ask anything about this website, Satyam's shipped apps (Phone Link, Tare Suite, MacLink Hotspot), AI systems, education, open-source PRs, or internships.",
+        links: [],
+      });
+
+      const chips = el("div", "k-ask-chips");
+      ["Flagship Projects", "About Satyam", "Install / Brew", "Open Source PRs", "Contact / Hire"].forEach((label) => {
+        const b = el("button", "k-ask-chip", label);
+        b.type = "button";
+        b.addEventListener("click", () => answerQuery(label));
+        chips.appendChild(b);
+      });
+
+      const form = el("form", "k-ask-form");
+      inputEl = el("input", "k-ask-input");
+      inputEl.type = "search";
+      inputEl.placeholder = "Ask about projects, stack, contact...";
+      inputEl.setAttribute("aria-label", "Ask a question");
+      const send = el("button", "k-ask-send", "Ask");
+      send.type = "submit";
+      form.appendChild(inputEl);
+      form.appendChild(send);
+
+      form.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const val = inputEl.value.trim();
+        if (!val) return;
+        inputEl.value = "";
+        answerQuery(val);
+      });
+
+      panel.appendChild(head);
+      panel.appendChild(logEl);
+      panel.appendChild(chips);
+      panel.appendChild(form);
+      document.body.appendChild(panel);
+    }
+
+    function openPanel() {
+      mountPanelOnce();
+      panel.classList.add("is-open");
+      fab.classList.add("is-hidden");
+      fab.setAttribute("aria-expanded", "true");
+      if (inputEl) window.setTimeout(() => inputEl.focus(), 60);
+    }
+
+    function closePanel() {
+      if (!panel) return;
+      panel.classList.remove("is-open");
+      fab.classList.remove("is-hidden");
+      fab.setAttribute("aria-expanded", "false");
+      fab.focus();
+    }
+
+    fab.addEventListener("click", openPanel);
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && panel?.classList.contains("is-open")) {
+        closePanel();
+      }
+    });
+  }
+
   function boot() {
     initQuickPeekDrawer();
     initNavHoverPreview();
@@ -1054,6 +1476,7 @@
     initCardScrollLift();
     initDirectionalSweeps();
     initSharedReticle();
+    initAskMeAssistant();
   }
 
   if (document.readyState === "loading") {

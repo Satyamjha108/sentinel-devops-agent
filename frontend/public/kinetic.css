@@ -946,6 +946,337 @@ dialog.k-drawer[open].is-visible::backdrop {
   }
 }
 
+/* ==========================================================================
+   CORNER "ASK ME" GROUNDED AI ASSISTANT (Zero backend, zero phone lag, 0px)
+   Stacked cleanly above .k-scroll-hud on desktop; safe-area bottom corner on mobile.
+   ========================================================================== */
+.k-ask-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 4.15rem;
+  z-index: 980;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.62rem 0.9rem;
+  border: 1px solid var(--accent, #c86d3b);
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.k-ask-fab:hover,
+.k-ask-fab:focus-visible {
+  background-color: var(--accent, #c86d3b);
+  color: var(--accent-ink, #11110e);
+  outline: none;
+}
+
+.k-ask-fab:hover .k-ask-dot,
+.k-ask-fab:focus-visible .k-ask-dot {
+  background-color: var(--accent-ink, #11110e);
+}
+
+.k-ask-dot {
+  width: 7px;
+  height: 7px;
+  background-color: var(--accent, #c86d3b);
+  display: inline-block;
+  animation: k-pulse 2s ease-in-out infinite;
+}
+
+.k-ask-fab.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.k-ask-panel {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 99980;
+  width: min(380px, calc(100vw - 2rem));
+  height: min(520px, calc(100dvh - 5.5rem));
+  border: 1px solid var(--accent, #c86d3b);
+  border-top: 2px solid var(--accent, #c86d3b);
+  background-color: var(--bg-void, #11110e);
+  color: var(--ink, #eae6dc);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0;
+  transform: translate3d(0, 14px, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.k-ask-panel.is-open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.k-ask-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-plane, #181713);
+}
+
+.k-ask-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.k-ask-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink, #eae6dc);
+}
+
+.k-ask-sub {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint, #948e80);
+}
+
+.k-ask-close {
+  appearance: none;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: transparent;
+  color: var(--ink, #eae6dc);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.k-ask-close:hover,
+.k-ask-close:focus-visible {
+  border-color: var(--accent, #c86d3b);
+  color: var(--accent, #c86d3b);
+  outline: none;
+}
+
+.k-ask-log {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong, #4a463b) transparent;
+}
+
+.k-ask-msg {
+  padding: 0.72rem 0.85rem;
+  border: 1px solid var(--rule, #2f2d25);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink, #eae6dc);
+  background-color: var(--bg-plane, #181713);
+}
+
+.k-ask-msg.is-user {
+  align-self: flex-end;
+  max-width: 85%;
+  border-color: var(--accent, #c86d3b);
+  background-color: var(--bg-inset, #0d0d0a);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.74rem;
+}
+
+.k-ask-msg-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.38rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent, #c86d3b);
+}
+
+.k-ask-conf {
+  color: var(--sage, #7f8f7d);
+}
+
+.k-ask-msg p {
+  margin: 0;
+  color: var(--ink, #eae6dc);
+}
+
+.k-ask-msg-sub {
+  margin-top: 0.5rem !important;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule, #2f2d25);
+  font-size: 0.78rem;
+  color: var(--ink-muted, #aba597) !important;
+}
+
+.k-ask-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.k-ask-link {
+  display: inline-block;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.28rem 0.52rem;
+  border: 1px solid var(--rule-strong, #4a463b);
+  color: var(--ink, #eae6dc);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.k-ask-link:hover {
+  border-color: var(--accent, #c86d3b);
+  background-color: var(--accent, #c86d3b);
+  color: var(--accent-ink, #11110e);
+}
+
+.k-ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--rule, #2f2d25);
+  background-color: var(--bg-plane, #181713);
+}
+
+.k-ask-chip {
+  appearance: none;
+  border: 1px solid var(--rule-strong, #4a463b);
+  background-color: transparent;
+  color: var(--ink-muted, #aba597);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.52rem;
+  cursor: pointer;
+  border-radius: 0;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.k-ask-chip:hover,
+.k-ask-chip:focus-visible {
+  border-color: var(--accent, #c86d3b);
+  color: var(--ink, #eae6dc);
+  outline: none;
+}
+
+.k-ask-form {
+  display: flex;
+  border-top: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--bg-void, #11110e);
+}
+
+.k-ask-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--ink, #eae6dc);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.76rem;
+  padding: 0.78rem 0.9rem;
+  border-radius: 0;
+}
+
+.k-ask-input:focus {
+  outline: none;
+}
+
+.k-ask-send {
+  appearance: none;
+  border: 0;
+  border-left: 1px solid var(--rule-strong, #4a463b);
+  background-color: var(--accent, #c86d3b);
+  color: var(--accent-ink, #11110e);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0 1rem;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.k-ask-send:hover {
+  background-color: var(--accent-hover, #da7d49);
+}
+
+/* Shared Door Interior Scroll & Alive Fallback for sibling sites (tare-mac, phone-link-mac, maclink-hotspot) */
+.door-interior {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent, #c86d3b) transparent;
+}
+
+@media (max-width: 680px) {
+  .k-ask-fab {
+    right: 0.9rem;
+    bottom: max(0.95rem, env(safe-area-inset-bottom));
+    padding: 0.62rem 0.85rem;
+    min-height: 44px;
+  }
+
+  .k-ask-panel {
+    inset: auto 0 0 0;
+    width: 100vw;
+    height: min(74dvh, 520px);
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-ask-dot {
+    animation: none;
+  }
+
+  .k-ask-panel {
+    transition: none;
+  }
+}
+
 /* Zero-JS / Mobile Architectural Horizon Grid Fallback (replaces 689 KB WebGL Three.js on phones!) */
 .hero-stage.is-lite-hero::before {
   content: "";
